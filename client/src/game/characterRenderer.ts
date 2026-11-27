@@ -8,7 +8,6 @@ import Phaser from 'phaser';
 import type { Appearance } from '../shared/types';
 import { sanitizeAppearance } from './lpcManifest';
 import { getAssetUrl } from '../utils/paths';
-import { getAssetUrl } from '../utils/paths';
 
 export interface CharacterView {
   container: Phaser.GameObjects.Container;

@@ -17,7 +17,6 @@ import {
 } from '../game/lpcManifest';
 import { loadLayerImage } from '../game/characterRenderer';
 import { getAssetUrl } from '../utils/paths';
-import { getAssetUrl } from '../utils/paths';
 import '../styles/CharacterCreationModal.css';
 
 interface CharacterCreationModalProps {

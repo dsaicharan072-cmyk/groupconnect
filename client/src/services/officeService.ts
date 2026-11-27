@@ -6,17 +6,25 @@
 import { getSupabase } from './supabase';
 import type { OfficeSummary } from '../game/lobbyLayout';
 
-const MOCK_STORAGE_KEY = 'groupconnect_mock_offices';
+const MOCK_STORAGE_KEY = 'groupconnect_mock_offices_universal';
 
 function getMockOffices(userId: string): OfficeSummary[] {
   try {
-    const raw = localStorage.getItem(`${MOCK_STORAGE_KEY}_${userId}`);
+    const raw = localStorage.getItem(MOCK_STORAGE_KEY) || localStorage.getItem(`${MOCK_STORAGE_KEY}_${userId}`);
     if (raw) return JSON.parse(raw);
   } catch {
     // fallback
   }
-  // Default mock offices for offline / dev demo
-  return [
+  // Default mock offices for universal demo room
+  const universalList: OfficeSummary[] = [
+    {
+      id: 'universal-demo-office',
+      name: '🌐 Universal Demo Workspace',
+      owner_id: userId,
+      invite_code: 'demo-office-2026',
+      joined_at: new Date(Date.now() - 3600000).toISOString(),
+      isOwner: true,
+    },
     {
       id: '22222222-3333-4444-5555-666666666666',
       name: 'Engineering Pod',
@@ -42,10 +50,17 @@ function getMockOffices(userId: string): OfficeSummary[] {
       isOwner: true,
     },
   ];
+
+  try {
+    localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(universalList));
+  } catch {}
+
+  return universalList;
 }
 
 function saveMockOffices(userId: string, offices: OfficeSummary[]) {
   try {
+    localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(offices));
     localStorage.setItem(`${MOCK_STORAGE_KEY}_${userId}`, JSON.stringify(offices));
   } catch {
     // ignore

@@ -1,0 +1,196 @@
+/* ============================================================
+   client/src/styles/LobbyPage.css
+   Lobby Hub Translucent White Glass Aesthetic (Prompt 5)
+   ============================================================ */
+
+.lobby-wrapper {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #E8EEF5;
+  font-family: var(--font-main, 'Nunito', system-ui, sans-serif);
+}
+
+.lobby-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Top bar navigation */
+.lobby-topbar {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  border-radius: var(--radius-md, 14px);
+  box-shadow: var(--shadow-panel, 0 8px 32px rgba(31, 41, 55, 0.12));
+  z-index: 100;
+  pointer-events: auto;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .lobby-topbar {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+.lobby-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  background: rgba(79, 107, 255, 0.1);
+  border: 1px solid rgba(79, 107, 255, 0.25);
+  border-radius: 6px;
+  color: var(--accent, #4F6BFF);
+}
+
+.lobby-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text, #1F2937);
+  letter-spacing: -0.02em;
+}
+
+.lobby-user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  color: var(--text, #1F2937);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.lobby-user-chip img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+.lobby-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text, #1F2937);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.15s ease;
+}
+
+.lobby-btn:hover {
+  background: #ffffff;
+  border-color: var(--accent, #4F6BFF);
+  color: var(--accent, #4F6BFF);
+  transform: translateY(-1px);
+}
+
+.lobby-btn-signout {
+  color: var(--danger, #DC2626);
+  border-color: rgba(220, 38, 38, 0.25);
+  background: rgba(220, 38, 38, 0.06);
+}
+
+.lobby-btn-signout:hover {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: var(--danger, #DC2626);
+  color: var(--danger, #DC2626);
+}
+
+/* Bottom Hint & Info Bar */
+.lobby-bottom-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.8rem;
+  color: var(--muted, #5B6475);
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(31, 41, 55, 0.08);
+}
+
+.lobby-hint-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text, #1F2937);
+}
+
+.lobby-credit {
+  font-size: 0.75rem;
+  color: var(--muted, #5B6475);
+  pointer-events: auto;
+}
+
+/* Notification Banner */
+.lobby-banner-alert {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  background: rgba(220, 38, 38, 0.95);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 105;
+  animation: fadeInDown 0.3s ease;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

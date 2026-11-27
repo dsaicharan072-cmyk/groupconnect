@@ -1,0 +1,212 @@
+/* ============================================================
+   client/src/styles/LobbyModals.css
+   Dialog styling for Create Office, Join Office, and Notice Board
+   Translucent White Glass Aesthetic (Prompt 5)
+   ============================================================ */
+
+.lobby-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(31, 41, 55, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-out;
+  font-family: var(--font-main, 'Nunito', system-ui, sans-serif);
+}
+
+.lobby-modal-card {
+  width: 100%;
+  max-width: 540px;
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-panel, 0 24px 64px rgba(31, 41, 55, 0.16));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text, #1F2937);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .lobby-modal-card {
+    background: rgba(255, 255, 255, 0.98);
+  }
+}
+
+.lobby-modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  background: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.lobby-modal-title {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text, #1F2937);
+}
+
+.lobby-modal-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted, #5B6475);
+}
+
+.lobby-modal-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lobby-modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.modal-input {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  color: var(--text, #1F2937);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.modal-input:focus {
+  border-color: var(--accent, #4F6BFF);
+  box-shadow: 0 0 0 3px rgba(79, 107, 255, 0.2);
+}
+
+.modal-btn-cancel {
+  background: rgba(243, 244, 246, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--text, #1F2937);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modal-btn-cancel:hover {
+  background: #E5E7EB;
+}
+
+.modal-btn-confirm {
+  background: var(--accent, #4F6BFF);
+  border: 1px solid var(--accent, #4F6BFF);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(79, 107, 255, 0.3);
+  transition: all 0.15s ease;
+}
+
+.modal-btn-confirm:hover:not(:disabled) {
+  background: var(--accent-soft, #7C93FF);
+  transform: translateY(-1px);
+}
+
+.modal-btn-danger {
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  color: var(--danger, #DC2626);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modal-btn-danger:hover {
+  background: var(--danger, #DC2626);
+  color: #ffffff;
+}
+
+/* Notice Board Table */
+.office-list-table {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.office-list-item {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(31, 41, 55, 0.04);
+}
+
+.office-list-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.office-list-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text, #1F2937);
+}
+
+.office-list-tag {
+  font-size: 0.75rem;
+  color: var(--muted, #5B6475);
+}
+
+.office-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-btn {
+  background: rgba(243, 244, 246, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--accent, #4F6BFF);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.copy-btn:hover {
+  background: #E5E7EB;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}

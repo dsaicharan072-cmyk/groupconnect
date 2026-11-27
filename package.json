@@ -1,0 +1,30 @@
+{
+  "name": "groupconnect",
+  "version": "1.0.0",
+  "description": "Multiplayer 2D virtual office — Gather.town-style, built with React + Phaser + Socket.IO",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --names \"server,client\" --prefix-colors \"cyan,magenta\" \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:cluster": "concurrently --names \"cluster,client\" --prefix-colors \"green,magenta\" \"npm run dev:cluster --prefix server\" \"npm run dev:client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server",
+    "test": "npm test --prefix server",
+    "test:scale": "npx tsx server/scripts/scale-test.ts",
+    "smoke": "npx tsx server/scripts/smoke.ts",
+    "check:env": "NODE_PATH=./server/node_modules npx tsx scripts/check-env.ts",
+    "build": "npm run build --prefix client && npm run build --prefix server",
+    "start": "node server/dist/index.js"
+  },
+  "devDependencies": {
+    "@types/pngjs": "^6.0.5",
+    "concurrently": "^8.2.2",
+    "pngjs": "^7.0.0",
+    "puppeteer-core": "^25.13.0",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.15"
+  },
+  "dependencies": {
+    "all": "^0.0.0"
+  }
+}

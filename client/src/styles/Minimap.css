@@ -1,0 +1,142 @@
+/* ============================================================
+   GroupConnect — Minimap Styles
+   Translucent White Glass Aesthetic (Prompt 5)
+   ============================================================ */
+
+.minimap-panel {
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  border-radius: var(--radius-md, 14px);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-panel, 0 12px 36px rgba(31, 41, 55, 0.12));
+  user-select: none;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .minimap-panel {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+.minimap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.minimap-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text, #1F2937);
+  letter-spacing: -0.2px;
+}
+
+.minimap-room-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent, #4F6BFF);
+  background: rgba(79, 107, 255, 0.1);
+  border: 1px solid rgba(79, 107, 255, 0.25);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.minimap-canvas-container {
+  position: relative;
+  background: #F1F5F9;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.minimap-zone {
+  position: absolute;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.minimap-zone-text {
+  font-size: 7.5px;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.minimap-zone-cabin {
+  background: rgba(191, 219, 254, 0.4);
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+.minimap-zone-conf {
+  background: rgba(167, 243, 208, 0.45);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.minimap-zone-meet {
+  background: rgba(221, 214, 254, 0.45);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+.minimap-zone-generic {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.minimap-zone-reception {
+  background: rgba(254, 240, 138, 0.45);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.minimap-zone-pantry {
+  background: rgba(251, 207, 232, 0.45);
+  border-color: rgba(244, 114, 182, 0.4);
+}
+
+.minimap-zone-lounge {
+  background: rgba(254, 215, 170, 0.45);
+  border-color: rgba(251, 146, 60, 0.4);
+}
+
+/* Dots */
+.minimap-remote-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #4F6BFF;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 4px #4F6BFF;
+  z-index: 5;
+}
+
+.minimap-local-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2563EB;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 6px #2563EB;
+  z-index: 10;
+}
+
+.minimap-local-pulse {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid #2563EB;
+  animation: minimapPing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes minimapPing {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}

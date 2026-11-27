@@ -1,0 +1,351 @@
+/* ============================================================
+   GroupConnect — HUD Styles
+   Translucent White Glass Aesthetic (Prompt 5)
+   ============================================================ */
+
+/* Top bar */
+.hud-topbar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  height: 52px;
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  border-radius: var(--radius-md, 14px);
+  box-shadow: var(--shadow-panel, 0 12px 36px rgba(31, 41, 55, 0.12));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 100;
+  pointer-events: auto;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .hud-topbar {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-badge {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(79, 107, 255, 0.1);
+  border: 1px solid rgba(79, 107, 255, 0.2);
+  color: var(--accent, #4F6BFF);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.hud-logo {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--text, #1F2937);
+  letter-spacing: -0.3px;
+}
+
+.hud-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-nick {
+  font-weight: 700;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  color: var(--text, #1F2937);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.hud-room-indicator {
+  font-weight: 700;
+  font-size: 12px;
+  background: rgba(79, 107, 255, 0.1);
+  border: 1px solid rgba(79, 107, 255, 0.25);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  color: var(--accent, #4F6BFF);
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* D-Pad Toggle Button */
+.hud-dpad-toggle {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted, #5B6475);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hud-dpad-toggle:hover {
+  background: #ffffff;
+  color: var(--accent, #4F6BFF);
+  border-color: var(--accent, #4F6BFF);
+}
+
+.hud-dpad-toggle.active {
+  background: rgba(79, 107, 255, 0.12);
+  border-color: rgba(79, 107, 255, 0.35);
+  color: var(--accent, #4F6BFF);
+}
+
+/* Zoom controls */
+.hud-zoom-controls {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 9999px;
+  padding: 2px 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.hud-zoom-btn {
+  background: none;
+  border: none;
+  color: var(--text, #1F2937);
+  font-weight: 800;
+  font-size: 15px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hud-zoom-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--accent, #4F6BFF);
+}
+
+.hud-zoom-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted, #5B6475);
+  min-width: 28px;
+  text-align: center;
+}
+
+.hud-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ok, #16A34A);
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok, #16A34A);
+  box-shadow: 0 0 6px var(--ok, #16A34A);
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+.hud-leave-btn {
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: var(--danger, #DC2626);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm, 8px);
+  transition: all 0.15s ease;
+}
+
+.hud-leave-btn:hover {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: var(--danger, #DC2626);
+}
+
+/* Minimap container */
+.hud-minimap-container {
+  position: absolute;
+  top: 76px;
+  right: 16px;
+  z-index: 90;
+  pointer-events: auto;
+}
+
+/* Nearby panel (positioned below minimap) */
+.hud-nearby {
+  position: absolute;
+  top: 250px;
+  right: 16px;
+  width: 240px;
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  border-radius: var(--radius-md, 14px);
+  box-shadow: var(--shadow-panel, 0 12px 36px rgba(31, 41, 55, 0.12));
+  padding: 14px;
+  z-index: 95;
+  pointer-events: auto;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .hud-nearby {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+
+.hud-nearby-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.nearby-icon {
+  font-size: 13px;
+}
+
+.nearby-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text, #1F2937);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex: 1;
+}
+
+.nearby-badge {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(79, 107, 255, 0.1);
+  border: 1px solid rgba(79, 107, 255, 0.25);
+  padding: 1px 6px;
+  border-radius: 9999px;
+  color: var(--accent, #4F6BFF);
+}
+
+.hud-nearby-empty {
+  font-size: 11.5px;
+  color: var(--muted, #5B6475);
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+
+.hud-nearby-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.hud-nearby-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.nearby-name {
+  font-weight: 700;
+  color: var(--text, #1F2937);
+}
+
+.nearby-dist {
+  font-size: 11px;
+  color: var(--ok, #16A34A);
+  font-weight: 600;
+}
+
+/* Bottom Bar */
+.hud-bottom-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.hud-controls-hint {
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--muted, #5B6475);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(31, 41, 55, 0.08);
+}
+
+.hud-credit {
+  background: var(--glass-strong, rgba(255, 255, 255, 0.88));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.65));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--muted, #5B6475);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(31, 41, 55, 0.08);
+}
+
+.hud-credits-btn {
+  color: var(--muted, #5B6475);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.hud-credits-btn:hover {
+  color: var(--accent, #4F6BFF);
+}

@@ -20,6 +20,7 @@ interface HUDProps {
   currentRoom: string;
   onLeave: () => void;
   onOpenCredits: () => void;
+  onRename?: () => void;
   zoneCallInfo?: { zoneId: string; label: string; count: number; max: number; inCall: boolean } | null;
   onJoinZoneCall?: () => void;
   onStart1to1Call?: (targetId: string) => void;
@@ -40,6 +41,7 @@ export default function HUD({
   currentRoom,
   onLeave,
   onOpenCredits,
+  onRename,
   zoneCallInfo,
   onJoinZoneCall,
   onStart1to1Call,
@@ -57,7 +59,28 @@ export default function HUD({
         </div>
 
         <div className="hud-center">
-          <span className="hud-nick">👤 {nickname}</span>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span className="hud-nick">👤 {nickname}</span>
+            {onRename && (
+              <button
+                onClick={onRename}
+                title="Change Character Name"
+                style={{
+                  background: 'rgba(255,255,255,0.12)',
+                  border: '1px solid rgba(255,255,255,0.25)',
+                  color: '#ffffff',
+                  borderRadius: '6px',
+                  padding: '2px 8px',
+                  fontSize: '0.7rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+              >
+                ✏️ Rename
+              </button>
+            )}
+          </div>
           <span className="hud-room-indicator">
             📍 {zoneCallInfo ? `${zoneCallInfo.label} (${zoneCallInfo.count}/${zoneCallInfo.max})` : currentRoom}
           </span>

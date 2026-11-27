@@ -16,6 +16,7 @@ import {
   sanitizeAppearance,
 } from '../game/lpcManifest';
 import { loadLayerImage } from '../game/characterRenderer';
+import { getAssetUrl } from '../utils/paths';
 import '../styles/CharacterCreationModal.css';
 
 interface CharacterCreationModalProps {
@@ -50,9 +51,9 @@ export default function CharacterCreationModal({
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const bodyUrl = `/assets/lpc/body_${appearance.body}_${appearance.skin}.png`;
-      const outfitUrl = `/assets/lpc/outfit_${appearance.outfit}_${appearance.body}.png`;
-      const hairUrl = `/assets/lpc/hair_${appearance.hair}_${appearance.hairColor}.png`;
+      const bodyUrl = getAssetUrl(`assets/lpc/body_${appearance.body}_${appearance.skin}.png`);
+      const outfitUrl = getAssetUrl(`assets/lpc/outfit_${appearance.outfit}_${appearance.body}.png`);
+      const hairUrl = getAssetUrl(`assets/lpc/hair_${appearance.hair}_${appearance.hairColor}.png`);
 
       try {
         const [bodyImg, outfitImg, hairImg] = await Promise.all([

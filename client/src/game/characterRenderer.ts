@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 import type { Appearance } from '../shared/types';
 import { sanitizeAppearance } from './lpcManifest';
+import { getAssetUrl } from '../utils/paths';
 
 export interface CharacterView {
   container: Phaser.GameObjects.Container;
@@ -67,9 +68,9 @@ export async function ensureLPCSheetTexture(
     return textureKey;
   }
 
-  const bodyUrl = `/assets/lpc/body_${app.body}_${app.skin}.png`;
-  const outfitUrl = `/assets/lpc/outfit_${app.outfit}_${app.body}.png`;
-  const hairUrl = `/assets/lpc/hair_${app.hair}_${app.hairColor}.png`;
+  const bodyUrl = getAssetUrl(`assets/lpc/body_${app.body}_${app.skin}.png`);
+  const outfitUrl = getAssetUrl(`assets/lpc/outfit_${app.outfit}_${app.body}.png`);
+  const hairUrl = getAssetUrl(`assets/lpc/hair_${app.hair}_${app.hairColor}.png`);
 
   try {
     const [bodyImg, outfitImg, hairImg] = await Promise.all([

@@ -85,7 +85,7 @@ export class LobbyScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.tilemapTiledJSON('lobby', '/maps/lobby.json');
+    this.load.tilemapTiledJSON('lobby', ASSET_PATHS.lobbyMap);
     this.load.image('rpg_tiles', ASSET_PATHS.rpgSheet);
     this.load.image('indoor_tiles', ASSET_PATHS.indoorSheet);
     this.load.image('custom_tiles', ASSET_PATHS.customSheet);

@@ -54,10 +54,10 @@ function MainRouter() {
   return (
     <>
       <Routes>
-        {/* / route: Show Lobby if signed in, or SignInCard if signed out */}
+        {/* / route: Show Lobby if signed in (after character creation), or SignInCard if signed out */}
         <Route
           path="/"
-          element={user ? <LobbyPage /> : <SignInCard />}
+          element={user ? (isOnboarding ? <div className="signin-page-root" style={{ minHeight: '100vh' }} /> : <LobbyPage />) : <SignInCard />}
         />
 
         {/* /join/:code route: Auto-joins or prompts sign in */}

@@ -7,6 +7,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import type { User, Session } from '@supabase/supabase-js';
 import {
   getSupabase,
+  isSupabaseConfigured,
   signInWithEmail,
   signUpWithEmail,
   signOutUser,
@@ -42,6 +43,29 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const DEMO_USER_ID = 'demo-user-123';
 const ONBOARDING_KEY = 'groupconnect_onboarded_';
+const LOCAL_ACCOUNTS_KEY = 'groupconnect_local_accounts_v1';
+const LOCAL_SESSION_KEY = 'groupconnect_local_session_uid';
+
+interface LocalAccountRecord {
+  id: string;
+  email: string;
+  password: string;
+  nickname: string;
+  appearance: Appearance;
+}
+
+function getLocalAccounts(): LocalAccountRecord[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalAccounts(accounts: LocalAccountRecord[]): void {
+  localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -120,6 +144,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
+      // 2. Check local account session
+      const localUid = localStorage.getItem(LOCAL_SESSION_KEY);
+      if (localUid) {
+        const account = getLocalAccounts().find((a) => a.id === localUid);
+        if (account) {
+          const onboarded = localStorage.getItem(`${ONBOARDING_KEY}${account.id}`) === 'true';
+          const savedNick = localStorage.getItem(`groupconnect_local_nick_${account.id}`) || account.nickname;
+          const savedAppRaw = localStorage.getItem(`groupconnect_local_appearance_${account.id}`);
+          let savedApp = account.appearance || DEFAULT_LPC_APPEARANCE;
+          if (savedAppRaw) {
+            try { savedApp = JSON.parse(savedAppRaw); } catch {}
+          }
+          const localToken = `local-token-${account.id}`;
+          const localUser: User = {
+            id: account.id,
+            email: account.email,
+            app_metadata: {},
+            user_metadata: { nickname: savedNick },
+            aud: 'authenticated',
+            created_at: new Date().toISOString(),
+          } as User;
+
+          if (mounted) {
+            setUser(localUser);
+            setToken(localToken);
+            localStorage.setItem('groupconnect_auth_token', localToken);
+            setProfile({
+              id: account.id,
+              nickname: savedNick,
+              appearance: savedApp,
+              character_created: onboarded,
+            });
+            setIsOnboarding(!onboarded);
+            setLoading(false);
+          }
+          return;
+        }
+      }
+
       const sb = getSupabase();
       if (!sb) {
         if (mounted) setLoading(false);
@@ -167,25 +230,117 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [loadProfileForUser]);
 
   const signIn = async (email: string, pass: string) => {
-    const data = await signInWithEmail(email, pass);
-    if (data.session) {
-      setSession(data.session);
-      setUser(data.user);
-      await loadProfileForUser(data.user, data.session.access_token);
+    if (isSupabaseConfigured()) {
+      const data = await signInWithEmail(email, pass);
+      if (data.session) {
+        setSession(data.session);
+        setUser(data.user);
+        await loadProfileForUser(data.user, data.session.access_token);
+      }
+      return;
     }
+
+    const normalized = email.trim().toLowerCase();
+    const account = getLocalAccounts().find(
+      (a) => a.email.toLowerCase() === normalized && a.password === pass
+    );
+    if (!account) {
+      throw new Error('Invalid login credentials');
+    }
+
+    localStorage.removeItem('groupconnect_demo_mode');
+    localStorage.setItem(LOCAL_SESSION_KEY, account.id);
+    const localToken = `local-token-${account.id}`;
+    localStorage.setItem('groupconnect_auth_token', localToken);
+
+    const onboarded = localStorage.getItem(`${ONBOARDING_KEY}${account.id}`) === 'true';
+    const savedNick = localStorage.getItem(`groupconnect_local_nick_${account.id}`) || account.nickname;
+    const savedAppRaw = localStorage.getItem(`groupconnect_local_appearance_${account.id}`);
+    let savedApp = account.appearance || DEFAULT_LPC_APPEARANCE;
+    if (savedAppRaw) {
+      try { savedApp = JSON.parse(savedAppRaw); } catch {}
+    }
+
+    const localUser: User = {
+      id: account.id,
+      email: account.email,
+      app_metadata: {},
+      user_metadata: { nickname: savedNick },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    } as User;
+
+    setUser(localUser);
+    setToken(localToken);
+    setProfile({
+      id: account.id,
+      nickname: savedNick,
+      appearance: savedApp,
+      character_created: onboarded,
+    });
+    setIsOnboarding(!onboarded);
   };
 
   const signUp = async (email: string, pass: string) => {
-    const data = await signUpWithEmail(email, pass);
-    if (data.session && data.user) {
-      setSession(data.session);
-      setUser(data.user);
-      setIsOnboarding(true);
-      await loadProfileForUser(data.user, data.session.access_token);
-    } else if (data.user) {
-      setUser(data.user);
-      setIsOnboarding(true);
+    if (isSupabaseConfigured()) {
+      const data = await signUpWithEmail(email, pass);
+      if (data.session && data.user) {
+        setSession(data.session);
+        setUser(data.user);
+        setIsOnboarding(true);
+        await loadProfileForUser(data.user, data.session.access_token);
+      } else if (data.user) {
+        setUser(data.user);
+        setIsOnboarding(true);
+      }
+      return;
     }
+
+    const normalized = email.trim().toLowerCase();
+    if (pass.length < 6) {
+      throw new Error('Password should be at least 6 characters');
+    }
+
+    const accounts = getLocalAccounts();
+    if (accounts.some((a) => a.email.toLowerCase() === normalized)) {
+      throw new Error('User already registered');
+    }
+
+    const uid = `local-${Math.random().toString(36).slice(2, 10)}`;
+    const defaultNick = email.split('@')[0].slice(0, 16) || 'Alex';
+    const newAccount: LocalAccountRecord = {
+      id: uid,
+      email: normalized,
+      password: pass,
+      nickname: defaultNick,
+      appearance: DEFAULT_LPC_APPEARANCE,
+    };
+    accounts.push(newAccount);
+    saveLocalAccounts(accounts);
+
+    localStorage.removeItem('groupconnect_demo_mode');
+    localStorage.setItem(LOCAL_SESSION_KEY, uid);
+    const localToken = `local-token-${uid}`;
+    localStorage.setItem('groupconnect_auth_token', localToken);
+
+    const localUser: User = {
+      id: uid,
+      email: normalized,
+      app_metadata: {},
+      user_metadata: { nickname: defaultNick },
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    } as User;
+
+    setUser(localUser);
+    setToken(localToken);
+    setProfile({
+      id: uid,
+      nickname: defaultNick,
+      appearance: DEFAULT_LPC_APPEARANCE,
+      character_created: false,
+    });
+    setIsOnboarding(true);
   };
 
   const signOut = async () => {
@@ -195,6 +350,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.removeItem('groupconnect_demo_mode');
       localStorage.removeItem('groupconnect_demo_nick');
       localStorage.removeItem('groupconnect_demo_appearance');
+      localStorage.removeItem(LOCAL_SESSION_KEY);
       setUser(null);
       setSession(null);
       setToken(null);
@@ -207,6 +363,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateProfile = async (nickname: string, appearance: Appearance): Promise<boolean> => {
     if (!user) return false;
+    if (!isSupabaseConfigured() || user.id.startsWith('local-')) {
+      localStorage.setItem(`groupconnect_local_nick_${user.id}`, nickname);
+      localStorage.setItem(`groupconnect_local_appearance_${user.id}`, JSON.stringify(appearance));
+      setProfile((prev) => (prev ? { ...prev, nickname, appearance } : null));
+      return true;
+    }
     const ok = await saveUserProfile(user.id, nickname, appearance);
     if (ok) {
       setProfile((prev) => (prev ? { ...prev, nickname, appearance } : null));
@@ -235,7 +397,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsOnboarding(false);
     };
 
-    if (forceLocal || localStorage.getItem('groupconnect_demo_mode') === 'true') {
+    if (
+      forceLocal ||
+      !isSupabaseConfigured() ||
+      user.id.startsWith('local-') ||
+      localStorage.getItem('groupconnect_demo_mode') === 'true'
+    ) {
       saveLocally();
       return { ok: true };
     }

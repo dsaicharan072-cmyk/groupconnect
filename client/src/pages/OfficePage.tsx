@@ -12,7 +12,9 @@ import {
   connectSocket,
   disconnectSocket,
   emitLeave,
+  emitRename,
   getSocket,
+  hasRealtimeServer,
 } from '../services/socket';
 import type {
   NearbyPlayer,
@@ -47,11 +49,17 @@ import '../styles/Game.css';
 export default function OfficePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user, profile, token } = useAuth();
+  const { user, profile, token, updateProfile, setDemoUser } = useAuth();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const sceneRef = useRef<OfficeScene | null>(null);
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+
+  // Rename modal state
+  const [isRenameOpen, setIsRenameOpen] = useState(false);
+  const [renameInput, setRenameInput] = useState('');
 
   // Office & player state
   const [count, setCount] = useState(1);
@@ -168,7 +176,9 @@ export default function OfficePage() {
     };
 
     const onConnectError = (err: any) => {
-      setIsDisconnected(true);
+      if (hasRealtimeServer()) {
+        setIsDisconnected(true);
+      }
       console.warn('[OfficePage] Socket connect error:', err);
     };
 
@@ -254,8 +264,8 @@ export default function OfficePage() {
     };
 
     const sceneConfig: OfficeSceneConfig = {
-      nickname: profile?.nickname || 'Alex',
-      appearance: profile?.appearance || DEFAULT_LPC_APPEARANCE,
+      nickname: profileRef.current?.nickname || 'Alex',
+      appearance: profileRef.current?.appearance || DEFAULT_LPC_APPEARANCE,
       officeId,
       onCountUpdate: setCount,
       onNearbyUpdate: setNearby,
@@ -310,7 +320,7 @@ export default function OfficePage() {
       gameRef.current = null;
       sceneRef.current = null;
     };
-  }, [officeId, profile, token, handleReturnToLobby]);
+  }, [officeId, token, handleReturnToLobby]);
 
   // Compute current zone call info if player is inside a call zone
   const currentRoomDef = getRoomForPosition(localCoords.x, localCoords.y);
@@ -452,6 +462,10 @@ export default function OfficePage() {
         currentRoom={currentRoom}
         onLeave={() => handleReturnToLobby()}
         onOpenCredits={() => setIsCreditsOpen(true)}
+        onRename={() => {
+          setRenameInput(profile?.nickname || 'Alex');
+          setIsRenameOpen(true);
+        }}
         zoneCallInfo={zoneInfo}
         onJoinZoneCall={() => {
           if (zoneInfo) {
@@ -541,6 +555,108 @@ export default function OfficePage() {
 
       {/* Credits Modal */}
       {isCreditsOpen && <CreditsModal onClose={() => setIsCreditsOpen(false)} />}
+
+      {/* Rename Character Modal */}
+      {isRenameOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(8, 12, 24, 0.72)',
+            backdropFilter: 'blur(6px)',
+            zIndex: 2000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+          onClick={() => setIsRenameOpen(false)}
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const nextName = renameInput.trim();
+              if (!nextName) return;
+              sceneRef.current?.renameLocalPlayer(nextName);
+              emitRename(nextName);
+              if (localStorage.getItem('groupconnect_demo_mode') === 'true') {
+                setDemoUser(nextName, profile?.appearance || DEFAULT_LPC_APPEARANCE, user?.id);
+              } else {
+                await updateProfile(nextName, profile?.appearance || DEFAULT_LPC_APPEARANCE);
+              }
+              setIsRenameOpen(false);
+            }}
+            style={{
+              background: '#161f38',
+              border: '1px solid rgba(255,255,255,0.14)',
+              borderRadius: '16px',
+              padding: '24px',
+              width: '100%',
+              maxWidth: '360px',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
+              color: '#ffffff',
+            }}
+          >
+            <h3 style={{ margin: '0 0 8px 0', fontSize: '1.15rem', fontWeight: 700 }}>
+              ✏️ Change Character Name
+            </h3>
+            <p style={{ margin: '0 0 16px 0', fontSize: '0.85rem', color: '#94a3b8' }}>
+              Other colleagues in the room will see your new name immediately.
+            </p>
+            <input
+              type="text"
+              value={renameInput}
+              onChange={(e) => setRenameInput(e.target.value)}
+              maxLength={20}
+              autoFocus
+              placeholder="Enter nickname..."
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255,255,255,0.2)',
+                background: '#0f1629',
+                color: '#ffffff',
+                fontSize: '0.95rem',
+                marginBottom: '16px',
+              }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => setIsRenameOpen(false)}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  background: 'transparent',
+                  color: '#cbd5e1',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#6366f1',
+                  color: '#ffffff',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                }}
+              >
+                Save Name
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* On-Screen Arrow Pad */}
       <VirtualJoystick

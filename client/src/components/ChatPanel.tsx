@@ -313,7 +313,7 @@ export default function ChatPanel({ nearby, myNickname, onStartVideoCall }: Chat
   // --- SEND MESSAGE ---
   const handleSend = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!text.trim() || isSending || nearby.length === 0) return;
+    if (!text.trim() || isSending) return;
 
     setIsSending(true);
     setErrorMessage(null);
@@ -486,10 +486,9 @@ export default function ChatPanel({ nearby, myNickname, onStartVideoCall }: Chat
             ref={inputRef}
             type="text"
             className="chat-input"
-            placeholder={hasNearby ? 'Type a message... (Enter to send)' : 'No one nearby'}
+            placeholder={hasNearby ? 'Type a message... (Enter to send)' : 'Message room... (Enter to send)'}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            disabled={!hasNearby}
             maxLength={500}
             autoComplete="off"
           />
@@ -497,7 +496,7 @@ export default function ChatPanel({ nearby, myNickname, onStartVideoCall }: Chat
             id="chat-send-btn"
             type="submit"
             className="chat-send-btn"
-            disabled={!hasNearby || !text.trim() || isSending}
+            disabled={!text.trim() || isSending}
           >
             Send
           </button>

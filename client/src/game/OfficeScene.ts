@@ -18,7 +18,9 @@ import {
   ensureLPCSheetTexture,
   type CharacterView,
 } from './characterRenderer';
-import { connectSocket, emitJoin, emitMove, getSocket, getMeshChannel, LOCAL_TAB_ID } from '../services/socket';
+import { connectSocket, emitJoin, emitMove, getSocket, hasRealtimeServer } from '../services/socket';
+import { realtimeMesh, LOCAL_PEER_ID } from '../services/realtimeMesh';
+import { receiveMeshChatMessage } from '../services/chatService';
 import { isTypingElement } from '../utils/keyboard';
 
 const MOVE_INTERVAL_MS = 90;
@@ -232,6 +234,56 @@ export class OfficeScene extends Phaser.Scene {
       appearance: this.config.appearance,
       officeId:   this.config.officeId,
     });
+
+    // Connect hybrid BroadcastChannel + MQTT cross-device mesh
+    realtimeMesh.connect(
+      this.config.officeId,
+      {
+        nickname: this.config.nickname,
+        appearance: this.config.appearance,
+        x: this.localTileX,
+        y: this.localTileY,
+        facing: this.localFacing,
+      },
+      {
+        onPeerJoined: (peer) => {
+          this.addRemotePlayer(peer);
+          this.config.onCountUpdate(this.remotePlayers.size + 1);
+          this.updateLocalProximity();
+        },
+        onPeerMoved: (update) => {
+          const rp = this.remotePlayers.get(update.id);
+          if (rp) {
+            rp.tx = update.x;
+            rp.ty = update.y;
+            rp.facing = update.facing || 'down';
+            rp.isMoving = true;
+            this.updateLocalProximity();
+          }
+        },
+        onPeerRenamed: (id, newNick) => {
+          const rp = this.remotePlayers.get(id);
+          if (rp) {
+            rp.nickname = newNick;
+            rp.view.nickname = newNick;
+            const pill = this.playerOverlayPills.get(rp.view);
+            if (pill) {
+              const nameSpan = pill.querySelector('.nickname-label');
+              if (nameSpan) nameSpan.textContent = newNick;
+            }
+            this.updateLocalProximity();
+          }
+        },
+        onPeerLeft: (id) => {
+          this.removeRemotePlayer(id);
+          this.config.onCountUpdate(this.remotePlayers.size + 1);
+          this.updateLocalProximity();
+        },
+        onChatMessage: (msg) => {
+          receiveMeshChatMessage(msg);
+        },
+      }
+    );
   }
 
   private setupHtmlOverlay(): void {
@@ -438,92 +490,6 @@ export class OfficeScene extends Phaser.Scene {
 
   // ---- Socket setup ----------------------------------------
   private setupSocketListeners(socket: ReturnType<typeof getSocket>): void {
-    // Cross-tab / Cross-client BroadcastChannel Mesh
-    const mesh = getMeshChannel();
-    if (mesh) {
-      mesh.onmessage = (e: MessageEvent) => {
-        const data = e.data;
-        if (!data || data.tabId === LOCAL_TAB_ID) return;
-
-        if (data.type === 'mesh:join') {
-          const payload = data.payload;
-          if (payload) {
-            this.addRemotePlayer({
-              id: data.tabId,
-              nickname: payload.nickname || 'Colleague',
-              appearance: payload.appearance || this.config.appearance,
-              x: SPAWN_POINT.x,
-              y: SPAWN_POINT.y,
-              facing: 'left',
-              officeId: this.config.officeId,
-            });
-            // Respond with our current position so new peer discovers us immediately
-            mesh.postMessage({
-              type: 'mesh:announce',
-              tabId: LOCAL_TAB_ID,
-              payload: {
-                nickname: this.config.nickname,
-                appearance: this.config.appearance,
-                x: this.localTileX,
-                y: this.localTileY,
-                facing: this.localFacing,
-              },
-            });
-            this.config.onCountUpdate(this.remotePlayers.size + 1);
-          }
-        } else if (data.type === 'mesh:announce') {
-          const payload = data.payload;
-          if (payload) {
-            this.addRemotePlayer({
-              id: data.tabId,
-              nickname: payload.nickname || 'Colleague',
-              appearance: payload.appearance || this.config.appearance,
-              x: payload.x || SPAWN_POINT.x,
-              y: payload.y || SPAWN_POINT.y,
-              facing: (payload.facing === 'right' ? 'right' : 'left'),
-              officeId: this.config.officeId,
-            });
-            this.config.onCountUpdate(this.remotePlayers.size + 1);
-          }
-        } else if (data.type === 'mesh:move') {
-          const payload = data.payload;
-          if (payload) {
-            const rp = this.remotePlayers.get(data.tabId);
-            if (rp) {
-              rp.tx = payload.x;
-              rp.ty = payload.y;
-              rp.facing = (payload.facing as any) || 'down';
-              rp.isMoving = true;
-            } else {
-              // Lazy add if missed join
-              this.addRemotePlayer({
-                id: data.tabId,
-                nickname: 'Colleague',
-                appearance: this.config.appearance,
-                x: payload.x,
-                y: payload.y,
-                facing: (payload.facing === 'right' ? 'right' : 'left'),
-                officeId: this.config.officeId,
-              });
-            }
-          }
-        } else if (data.type === 'mesh:rename') {
-          const rp = this.remotePlayers.get(data.tabId);
-          if (rp && data.nickname) {
-            rp.nickname = data.nickname;
-            const pill = this.playerOverlayPills.get(rp.view);
-            if (pill) {
-              const nameSpan = pill.querySelector('.player-name');
-              if (nameSpan) nameSpan.textContent = data.nickname;
-            }
-          }
-        } else if (data.type === 'mesh:leave') {
-          this.removeRemotePlayer(data.tabId);
-          this.config.onCountUpdate(this.remotePlayers.size + 1);
-        }
-      };
-    }
-
     socket.on('office:state', (players) => {
       if (!this.add) return;
       for (const p of players) {
@@ -684,6 +650,8 @@ export class OfficeScene extends Phaser.Scene {
           facing: this.localFacing as any,
           officeId: this.config.officeId,
         });
+
+        this.updateLocalProximity();
       }
     } else {
       this.isMoving = false;
@@ -758,7 +726,7 @@ export class OfficeScene extends Phaser.Scene {
       const socket = getSocket();
       const myId = socket?.id;
 
-      if (bubble.senderId === myId || bubble.senderId === 'local' || bubble.senderId === 'me') {
+      if (bubble.senderId === myId || bubble.senderId === LOCAL_PEER_ID || bubble.senderId === 'local' || bubble.senderId === 'me') {
         worldX = this.localView.container.x;
         worldY = this.localView.container.y - 82;
       } else {
@@ -905,6 +873,43 @@ export class OfficeScene extends Phaser.Scene {
     return 'Office Hall';
   }
 
+  public renameLocalPlayer(newNickname: string): void {
+    const trimmed = newNickname.trim();
+    if (!trimmed) return;
+    this.config.nickname = trimmed;
+    if (this.localView) {
+      this.localView.nickname = trimmed;
+      const pill = this.playerOverlayPills.get(this.localView);
+      if (pill) {
+        const label = pill.querySelector('.nickname-label');
+        if (label) label.textContent = trimmed;
+      }
+    }
+    realtimeMesh.sendRename(trimmed);
+  }
+
+  private updateLocalProximity(): void {
+    // When connected to an authoritative Socket.IO server, server emits proximity:update
+    const socket = getSocket();
+    if (hasRealtimeServer() && socket?.connected) return;
+
+    const nearby: NearbyPlayer[] = [];
+    for (const rp of this.remotePlayers.values()) {
+      const dist = Math.max(
+        Math.abs(rp.tx - this.localTileX),
+        Math.abs(rp.ty - this.localTileY)
+      );
+      if (dist <= 3) {
+        nearby.push({
+          id: rp.id,
+          nickname: rp.nickname,
+          distance: dist,
+        });
+      }
+    }
+    this.config.onNearbyUpdate(nearby);
+  }
+
   public teleportTo(tileX: number, tileY: number, facing: 'left' | 'right' | 'up' | 'down' = 'down'): void {
     this.localTileX = tileX;
     this.localTileY = tileY;
@@ -920,6 +925,7 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   shutdown(): void {
+    realtimeMesh.disconnect();
     if (this.htmlOverlayEl) {
       this.htmlOverlayEl.innerHTML = '';
     }

@@ -4,6 +4,7 @@
 // ============================================================
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getSupabase, parseAuthError } from '../services/supabase';
 import { DEFAULT_LPC_APPEARANCE, LPC_OUTFITS } from '../game/lpcManifest';
@@ -15,6 +16,7 @@ interface SignInCardProps {
 
 export default function SignInCard({ onSuccess }: SignInCardProps) {
   const { signIn, signUp, setDemoUser } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -78,12 +80,16 @@ export default function SignInCard({ onSuccess }: SignInCardProps) {
     return localStorage.getItem('groupconnect_last_guest_name') || 'Alex';
   });
 
-  const handleDemoLogin = (overrideName?: string) => {
+  const handleDemoLogin = (overrideName?: string, directToOffice: boolean = false) => {
     const finalName = (overrideName || guestName || email.split('@')[0] || 'Alex').trim();
     localStorage.setItem('groupconnect_last_guest_name', finalName);
     const guestUid = `guest-${Math.random().toString(36).slice(2, 8)}`;
     setDemoUser(finalName, DEFAULT_LPC_APPEARANCE, guestUid);
-    if (onSuccess) onSuccess();
+    if (directToOffice) {
+      navigate('/office/universal-demo-office');
+    } else if (onSuccess) {
+      onSuccess();
+    }
   };
 
   return (
@@ -214,27 +220,36 @@ export default function SignInCard({ onSuccess }: SignInCardProps) {
 
             <div style={{ marginTop: '1.25rem', borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '1rem' }}>
               <label htmlFor="guest-nickname-input" className="form-label" style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
-                Local Dev / Multi-Tab Guest Nickname
+                Instant Guest Demo (Shared Universal World)
               </label>
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.35rem' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
                 <input
                   id="guest-nickname-input"
                   type="text"
                   className="form-input"
-                  style={{ padding: '0.5rem 0.75rem', fontSize: '0.9rem' }}
+                  style={{ padding: '0.5rem 0.75rem', fontSize: '0.9rem', flex: '1 1 140px' }}
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   placeholder="Your Nickname (e.g. Alex)"
                   maxLength={16}
                 />
                 <button
+                  id="demo-direct-office-btn"
+                  type="button"
+                  className="form-demo-btn"
+                  style={{ marginTop: 0, whiteSpace: 'nowrap', background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', color: '#fff', border: 'none' }}
+                  onClick={() => handleDemoLogin(guestName, true)}
+                >
+                  🚀 Enter Demo Office
+                </button>
+                <button
                   id="demo-login-btn"
                   type="button"
                   className="form-demo-btn"
                   style={{ marginTop: 0, whiteSpace: 'nowrap' }}
-                  onClick={() => handleDemoLogin(guestName)}
+                  onClick={() => handleDemoLogin(guestName, false)}
                 >
-                  ⚡ Play as Guest
+                  🏰 Lobby
                 </button>
               </div>
             </div>

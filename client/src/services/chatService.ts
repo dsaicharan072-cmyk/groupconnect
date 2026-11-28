@@ -4,6 +4,7 @@
 // ============================================================
 
 import { getSocket } from './socket';
+import { realtimeMesh, LOCAL_PEER_ID } from './realtimeMesh';
 import type { ChatMessage, ChatAckResponse } from '../shared/types';
 
 let _chatHistory: ChatMessage[] = [];
@@ -55,6 +56,19 @@ export function initChatSocketListeners(): void {
   });
 }
 
+export function receiveMeshChatMessage(msg: ChatMessage): void {
+  if (msg.from.userId && _mutedUsers.has(msg.from.userId)) return;
+  if (msg.from.id && _mutedUsers.has(msg.from.id)) return;
+
+  _chatHistory.push(msg);
+  _unreadCount++;
+  notifyHistory();
+
+  for (const listener of messageListeners) {
+    listener(msg);
+  }
+}
+
 export function sendChatMessage(
   text: string,
   to: 'nearby' | string[],
@@ -62,33 +76,52 @@ export function sendChatMessage(
 ): Promise<ChatAckResponse> {
   return new Promise((resolve) => {
     const socket = getSocket();
-    if (!socket || !socket.connected) {
-      const err = 'Socket not connected';
-      _lastChatError = err;
-      return resolve({ ok: false, error: err });
+    if (socket && socket.connected) {
+      socket.emit('chat:send', { text, to }, (ack: ChatAckResponse) => {
+        if (!ack.ok) {
+          _lastChatError = ack.error || 'Failed to send message';
+        } else {
+          _lastChatError = null;
+          const localMsg: ChatMessage = {
+            id: `sent-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            from: {
+              id: socket.id || LOCAL_PEER_ID,
+              nickname: senderNickname,
+            },
+            text,
+            ts: Date.now(),
+            private: Array.isArray(to),
+          };
+          _chatHistory.push(localMsg);
+          notifyHistory();
+        }
+        resolve(ack);
+      });
+      return;
     }
 
-    socket.emit('chat:send', { text, to }, (ack: ChatAckResponse) => {
-      if (!ack.ok) {
-        _lastChatError = ack.error || 'Failed to send message';
-      } else {
-        _lastChatError = null;
-        // Append sent message to local history
-        const localMsg: ChatMessage = {
-          id: `sent-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          from: {
-            id: socket.id || 'me',
-            nickname: senderNickname,
-          },
-          text,
-          ts: Date.now(),
-          private: Array.isArray(to),
-        };
-        _chatHistory.push(localMsg);
-        notifyHistory();
-      }
-      resolve(ack);
-    });
+    // Serverless / Static Mesh mode (BroadcastChannel + MQTT)
+    _lastChatError = null;
+    const localMsg: ChatMessage = {
+      id: `mesh-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      from: {
+        id: LOCAL_PEER_ID,
+        nickname: senderNickname,
+      },
+      text,
+      ts: Date.now(),
+      private: Array.isArray(to),
+    };
+    _chatHistory.push(localMsg);
+    notifyHistory();
+
+    // Show local speech bubble too
+    for (const listener of messageListeners) {
+      listener(localMsg);
+    }
+
+    realtimeMesh.sendChat(localMsg);
+    resolve({ ok: true });
   });
 }
 

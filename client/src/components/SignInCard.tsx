@@ -63,7 +63,7 @@ export default function SignInCard({ onSuccess }: SignInCardProps) {
     }
     const sb = getSupabase();
     if (!sb) {
-      setError('Supabase is not configured.');
+      setInfo('Local account mode is active — use your registered password or Sign Up with a new email.');
       return;
     }
 

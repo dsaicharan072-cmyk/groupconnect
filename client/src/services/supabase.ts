@@ -119,9 +119,20 @@ export async function getAuthDiagnostics(): Promise<{
 }> {
   const sb = getSupabase();
   if (!sb) {
+    const localUid = typeof localStorage !== 'undefined' ? localStorage.getItem('groupconnect_local_session_uid') : null;
+    const demoUid = typeof localStorage !== 'undefined' && localStorage.getItem('groupconnect_demo_mode') === 'true'
+      ? (localStorage.getItem('groupconnect_demo_uid') || 'demo-user')
+      : null;
+    if (localUid || demoUid) {
+      return {
+        signedIn: true,
+        userId: localUid || demoUid || undefined,
+        email: localUid ? 'Local Account' : 'Guest Demo',
+      };
+    }
     return {
       signedIn: false,
-      lastError: _lastAuthError ? `${_lastAuthError.rawMessage}` : 'Supabase not configured',
+      lastError: _lastAuthError ? `${_lastAuthError.rawMessage}` : 'Local auth mode active',
     };
   }
 
